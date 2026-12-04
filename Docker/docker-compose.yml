@@ -1,0 +1,40 @@
+version: '3.4'
+services:
+  ngnix:
+    container_name: ContNginix
+    image: nginx
+    ports: 
+      - 8081:80
+    depends_on:
+      - python
+    volumes:
+      - ./datos:/media
+  
+  apache:
+    container_name: contApache
+    image: httpd
+    ports:
+      - 8082:80
+  
+  phpMyAdmin:
+    container_name: contPhpMy
+    image: phpmyadmin
+    ports:
+      - 8083:80
+    networks:
+      - red1
+  
+  python:
+    container_name: contPython
+    build: 
+      dockerfile: Dockerfile
+    ports:
+      - 8084:5000
+    networks:
+      - red1
+
+networks:
+  red1:
+
+volumes:
+  datos:

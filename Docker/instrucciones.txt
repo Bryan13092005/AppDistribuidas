@@ -1,0 +1,4 @@
+construir imagen: docker build -t [nombreImagen] .
+correr contenedor: docker run -d --name [AplicacionNombre] -p PuetoParaVer:PuertoServidor [NombreImagen]
+
+levantar con dockercompose: docker-compose up -d y con --build para agregar modificaciones
