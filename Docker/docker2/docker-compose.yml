@@ -1,0 +1,54 @@
+version: '3'
+services:
+  mysql_primario:
+    image: mysql:8.0
+    container_name: primario
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replica
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=replica
+    volumes:
+      - primario_data:/var/lib/mysql
+  
+  mysql_secundaria:
+    image: mysql:8.0
+    container_name: secundaria
+    ports:
+      - 3307:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replica
+    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=replica
+    volumes:
+      - secundario_data:/var/lib/mysql
+  
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: gestorBD
+    ports:
+      - 8080:80
+    environment:
+      PMA_HOSTS: 'mysql_primario,mysql_secundaria'
+      PMA_ARBITRARY: 1
+    
+  python:
+    container_name: servidor_web
+    build:
+      context: ./replica1_app
+      dockerfile: Dockerfile
+    ports:
+      - 8081:5000
+
+  python2:
+    container_name: servidor_web2
+    build:
+      context: ./replica2_app
+      dockerfile: Dockerfile
+    ports:
+      - 8082:5000
+
+volumes:
+  primario_data:
+  secundario_data:
